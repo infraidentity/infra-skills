@@ -58,6 +58,19 @@ The flow:
 `GET /api/v1/payv/payment-requests/:id` (Basic auth) gives a payment's
 status, `expires_at`, `tx_hash` and `failure_reason`.
 
+## Paying with any Solana token (CoinGecko + Jupiter ExactOut)
+
+Payers on Solana who hold SOL or other SPL tokens instead of USDC can convert live into exact USDC before signing the gasless PayAI x402 transaction:
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/payv/solana/tokens` | Public | Live CoinGecko-priced Solana token & pool liquidity board (supports `?network=mainnet|devnet` and `?mints=...`). |
+| `POST /api/v1/payv/solana/tokens` | Basic | Scans a connected Solana `wallet_address` (SOL + SPL + Token-2022) and scores every held token via CoinGecko (`direct`, `accepted`, `long_tail`, `blocked`). |
+| `POST /api/v1/payv/solana/convert-quote` | Basic | Fetches a Jupiter `ExactOut` quote for exact PAYV USDC, guarded fail-closed by CoinGecko liquidity (`>= $50k`), 24h volume (`>= $10k`), spread (`<= 2.5%`), and price impact (`<= 2%`). |
+| `POST /api/v1/payv/solana/swap-tx` | Basic | Builds an unsigned base64 Solana `VersionedTransaction` (`swap_transaction`) into Solana Mainnet USDC for the payer's wallet to sign before x402 checkout. |
+
+Handle `422 TOKEN_RISK_BLOCKED`, `422 SPREAD_TOO_HIGH`, `422 PRICE_IMPACT_TOO_HIGH`, and `502 SWAP_ROUTE_UNAVAILABLE` by letting the payer pick USDC, SOL, or another verified liquid Solana token.
+
 ## Before writing code
 
 1. Confirm the app is on PayV billing and has Connect working (or build it).
