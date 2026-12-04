@@ -167,6 +167,13 @@ export async function verifyAgentAttestation(attestationJwt) {
 
 Or validate either an INFRA SD-JWT (`dc+sd-jwt`) or an agent `attestation_jwt` online via `POST /api/v1/agents/verify-credential` (requires `agent:credential:verify` scope).
 
+## Official INFRA MCP Server (`@infraidentity/mcp`)
+
+If the user is connecting from Claude Code, Cursor, an MCP client, or **OKX.AI A2MCP**, prefer INFRA's official MCP server over hand-writing HTTP calls:
+- **Hosted Streamable-HTTP MCP:** `https://mcp.infraidentity.com/mcp` (supports `PAYMENT-SIGNATURE` and OKX `PAYMENT-SIG` x402 v2 pass-through, plus stateless retry without `payment_request_id`).
+- **Local `stdio` MCP:** `npx -y @infraidentity/mcp --stdio` with `INFRA_AGENT_API_KEY` (and optional `INFRA_PAYER_PRIVATE_KEY` for local Base / Base Sepolia EIP-3009 auto-pay).
+- **Tools:** `verify_wallet` (`$0.25` x402 v2), `verify_credential` (free), `check_attestation_offline` (free, zero auth), `list_supported_tokens` (free), `get_conversion_quote` (free), `get_agent_api_info` (free).
+
 ## Errors to handle by code
 
 | Code | Status | What to do |

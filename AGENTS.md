@@ -77,6 +77,11 @@ https://docs.infraidentity.com/llms-full.txt
   `https://api.infraidentity.com/.well-known/jwks.json`, or call
   `POST /api/v1/agents/verify-credential`. Full guide:
   https://docs.infraidentity.com/agents/.
+- For MCP clients or OKX.AI A2MCP integrations, use INFRA's official MCP server
+  (`@infraidentity/mcp` on `stdio` or hosted `https://mcp.infraidentity.com/mcp`
+  with Streamable-HTTP + x402 v2 / `PAYMENT-SIG` pass-through). Stateless x402
+  retries may omit `payment_request_id` when `PAYMENT-SIGNATURE` or
+  `PAYMENT-SIG` is sent.
 
 ## Claims and gating
 
