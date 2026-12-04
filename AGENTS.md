@@ -65,11 +65,7 @@ https://docs.infraidentity.com/llms-full.txt
   scopes needed (`agent:verify`, `agent:claims:kyc`, `agent:claims:age`,
   `agent:claims:aml`, `agent:claims:residency`, `agent:claims:contact`,
   `agent:credential:verify`).
-- `POST /api/v1/agents/verify` is `$0.25` over x402 v2 (same quote → optional
-  USDT/Base/Solana conversion via `/agents/convert/quote` → `PAYMENT-SIGNATURE`
-  flow, with `Idempotency-Key`). It returns strictly booleans, `kyc_level`,
-  boolean location predicates (`country_in`, `country_not_in`, `state_in`,
-  `postal_prefix_in`), and a 5-minute ES256 `attestation_jwt` — zero PII.
+- `POST /api/v1/agents/verify` uses x402 v2: **$0.25** for base identity/claims/predicate checks, **$0.25 standalone** for AML/watchlist (`watchlist_clear`, requiring only `agent:claims:aml`), or **$0.50** when combined (always sign the exact `amount` in `402` `accepts[]` / `fee_breakdown`; same quote → optional USDT/Base/Solana conversion via `/agents/convert/quote` → `PAYMENT-SIGNATURE` flow, with `Idempotency-Key`). It returns strictly booleans, `kyc_level`, boolean location predicates (`country_in`, `country_not_in`, `state_in`, `postal_prefix_in`), and a 5-minute ES256 `attestation_jwt` — zero PII.
 - Privacy is opt-in per wallet in INFRA Accounts; unlinked and opted-out
   wallets return identical `verified_human: false` responses (anti-enumeration).
 - Verify `attestation_jwt` (`typ` `infra-agent-attestation+jwt`, `alg` `ES256`,
