@@ -11,7 +11,7 @@
     {
       "name": "infra",
       "source": "./plugins/infra",
-      "description": "Add Sign in with INFRA or INFRA Connect, Pay-As-You-Verify, offline credential checks and verification gating; handle webhooks and deletion; test, migrate and review INFRA integrations.",
+      "description": "Add Sign in with INFRA, INFRA Connect, Pay-As-You-Verify (USDC/USDT + Base & Solana multi-token), Agentic Verification API for AI agents, offline credential checks and verification gating; handle webhooks and deletion; test, migrate and review INFRA integrations.",
       "homepage": "https://docs.infraidentity.com"
     }
   ]

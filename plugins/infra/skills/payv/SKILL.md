@@ -1,6 +1,6 @@
 ---
 name: payv
-description: Build INFRA Pay-As-You-Verify (PayV) - paying a small stablecoin fee (USDC on Base or Solana, USDG on Robinhood Chain), per verification, to reuse a person's existing INFRA verification through the x402 protocol, version 2 (402 quote, sign an EIP-3009 transfer, retry with PAYMENT-SIGNATURE). Covers the person paying from their own wallet in a dApp, the app sponsoring the fee from a server wallet, strict payer mode with wallet linking, idempotent retries, and testing on the test networks (test USDC, mUSDG). Use when the user mentions INFRA PayV, Pay-As-You-Verify, paying per verification, x402 with INFRA, USDC verification fees, or a 402 from /payv/verification.
+description: Build INFRA Pay-As-You-Verify (PayV) - paying a small fee per verification reuse via x402 v2 (USDC and USDT defaults on Base & Solana, USDG on Robinhood Chain, plus live multi-token conversion for any CoinGecko-verified Base ERC-20 via 0x Swap API v2 or Solana SPL token via Jupiter ExactOut). Covers user-paid, sponsored, and strict payer modes with wallet linking, AllowanceHolder-safe Base conversion, idempotent retries, and testnet setup. Use when the user mentions INFRA PayV, Pay-As-You-Verify, paying per verification, x402 with INFRA, USDC/USDT verification fees, Base/Solana token conversion, or a 402 from /payv/verification.
 ---
 
 # INFRA Pay-As-You-Verify (PayV)
@@ -58,9 +58,23 @@ The flow:
 `GET /api/v1/payv/payment-requests/:id` (Basic auth) gives a payment's
 status, `expires_at`, `tx_hash` and `failure_reason`.
 
-## Paying with any Solana token (CoinGecko + Jupiter ExactOut)
+## Paying with USDT or any Base token (CoinGecko + 0x Swap API v2)
 
-Payers on Solana who hold SOL or other SPL tokens instead of USDC can convert live into exact USDC before signing the gasless PayAI x402 transaction:
+**Default tokens on Base are `USDC` (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) and `USDT` (`0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2`).** Payers who hold Base `USDT`, native `ETH`, `WETH`, `cbBTC`, `cbETH`, `EURC`, `AERO`, or any CoinGecko-verified liquid Base ERC-20 convert live into exact Base USDC before signing the gasless EIP-3009 x402 transfer:
+
+| Endpoint | Auth | Purpose |
+|---|---|---|
+| `GET /api/v1/payv/base/tokens` | Public | Live CoinGecko-priced Base token & pool liquidity board (`default_tokens: ["USDC", "USDT"]`; supports `?network=mainnet\|sepolia` and `?tokens=0x…`). |
+| `POST /api/v1/payv/base/tokens` | Basic | Scans a connected Base `wallet_address` (ETH + ERC-20s) and scores every held token via CoinGecko (`direct`, `accepted`, `long_tail`, `blocked`). |
+| `POST /api/v1/payv/base/convert-quote` | Basic | Fetches a 0x Swap API v2 AllowanceHolder quote auto-calibrated so `minBuyAmount >= required USDC`, guarded fail-closed by CoinGecko liquidity (`>= $50k`), 24h volume (`>= $10k`), spread (`<= 2.5%`), and price impact (`<= 2%`). |
+
+**Critical Base ERC-20 safety rule:** Base `USDT` and most ERC-20 tokens do not implement EIP-3009, so they convert via 0x Swap API v2 first. When `approval_required: true`, **approve ONLY `approval_tx` / `issues.allowance.spender` (0x AllowanceHolder) — NEVER `transaction.to` (0x Settler).** Native `ETH` (`0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE`) requires no approval.
+
+Full Base & Solana token catalog: https://docs.infraidentity.com/supported-tokens/
+
+## Paying with USDT or any Solana token (CoinGecko + Jupiter ExactOut)
+
+**Default tokens on Solana are `USDC` (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`) and `USDT` (`Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB`).** Payers on Solana who hold `USDT`, `SOL`, or other SPL / Token-2022 tokens instead of `USDC` can convert live into exact USDC before signing the gasless PayAI x402 transaction:
 
 | Endpoint | Auth | Purpose |
 |---|---|---|

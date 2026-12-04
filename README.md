@@ -10,7 +10,8 @@ the security rules, and the mistakes to avoid.
 | `infra:webhooks` | Receive INFRA webhooks and deletion callbacks, verified and processed once | "Handle INFRA webhooks and deletion requests" |
 | `infra:review` | Audit an existing INFRA integration and get a ranked report | "Review our INFRA integration before we go live" |
 | `infra:connect` | Add INFRA Connect (one-time code) and verify its signed result | "Let users verify with an INFRA Connect code" |
-| `infra:payv` | Pay per verification in USDC with x402: user-paid, sponsored or strict | "Add Pay-As-You-Verify to our dApp" |
+| `infra:payv` | Pay per verification with x402 v2 (USDC/USDT defaults + Base 0x v2 & Solana Jupiter multi-token): user-paid, sponsored or strict | "Add Pay-As-You-Verify to our dApp" |
+| `infra:agents` | Verify opted-in counterparty wallets & boolean claims/predicates for AI agents ($0.25 x402 v2, scoped Agent API keys, USDC/USDT/any Base or Solana token) | "Verify counterparty wallets from our AI agent with INFRA" |
 | `infra:credentials` | Verify INFRA's signed claims offline with its public keys | "Check INFRA claims without calling the API" |
 | `infra:proofs` | (Beta) Prove over 18 or 21, verified, one real person, country or state without receiving the data | "Add an age gate that never sees birthdays" |
 | `infra:gating` | Turn verification level and claims into tiers, limits and plain messages | "Only verified users over 18 can trade" |
